@@ -28,7 +28,11 @@
     - `assetProcessor.ts` – loads Joplin resources and remote images as base64 data URIs.
     - `domHelpers.ts` – helpers shared by the transforms.
     - `stylesheet.ts` – stylesheet for full HTML exports.
-- `src/plainText/` – plain text pipeline (`plainTextRenderer.ts`, `plainTextRenderer.test.ts`).
+- `src/plainText/` – plain text pipeline:
+    - `plainTextRenderer.ts` – parses Markdown with remark and renders the mdast as plain text.
+    - `joplinMarkerSyntax.ts` – adds Joplin's insert (`++`), mark (`==`), superscript (`^`), and subscript (`~`) syntax to the remark processor.
+    - `pairedMarkerSyntax.ts` / `enclosedMarkerSyntax.ts` – micromark and mdast extensions for doubled-marker spans (`++`, `==`) and single-marker spans (`^`, `~`).
+    - `markerSyntaxTypes.ts` – shared types and mdast/micromark type augmentations for the marker nodes.
 - Tests live beside source (`*.test.ts`). `tests/` directory is unused.
 
 ## Architecture Summary
@@ -65,7 +69,8 @@ The HTML renderer leverages Joplin's native `renderMarkup` command to ensure the
 
 The Plain Text renderer maintains its own remark processor to parse Markdown to mdast, independent of Joplin's rendering settings.
 
-- `plainText/plainTextRenderer.ts` parses with `remark-parse` and syntax plugins for GFM, emoji, mark, insert, superscript, and subscript.
+- `plainText/plainTextRenderer.ts` parses with `remark-parse`, `remark-gfm`, and `remark-emoji`, plus local micromark extensions (`plainText/joplinMarkerSyntax.ts`) for mark, insert, superscript, and subscript.
+- The marker extensions follow the rules of Joplin's markdown-it-mark/-ins/-sup/-sub plugins (flanking for `++`/`==`, no unescaped whitespace inside `^`/`~`, backslash escapes) so plain text strips exactly the markers Joplin renders as formatting.
 - The renderer walks mdast nodes directly with separate block and inline rendering paths.
 - Lists, tables, links, code, HTML text extraction, and preservation toggles are handled in the AST renderer.
 

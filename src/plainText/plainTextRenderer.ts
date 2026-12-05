@@ -1,15 +1,13 @@
 import remarkEmoji from 'remark-emoji';
-import remarkFlexibleMarkers from 'remark-flexible-markers';
 import remarkGfm from 'remark-gfm';
-import remarkIns from 'remark-ins';
 import remarkParse from 'remark-parse';
-import remarkSupersub from 'remark-supersub';
 import stringWidth from 'string-width';
 import { unified } from 'unified';
 
 import { GITHUB_ALERT_MARKER_REGEX } from '../constants';
 import { logger } from '../logger';
 import type { PlainTextOptions } from '../types';
+import { addJoplinMarkerSyntax } from './joplinMarkerSyntax';
 
 type PlainTextNode = {
     type: string;
@@ -36,12 +34,8 @@ const TABLE_CELL_PADDING = 2;
 const domParser: DOMParser | null = typeof DOMParser !== 'undefined' ? new DOMParser() : null;
 
 function createRemarkProcessor(displayEmojis: boolean) {
-    const processor = unified()
-        .use(remarkParse)
-        .use(remarkGfm, { singleTilde: false })
-        .use(remarkSupersub)
-        .use(remarkIns)
-        .use(remarkFlexibleMarkers);
+    const processor = unified().use(remarkParse).use(remarkGfm, { singleTilde: false });
+    addJoplinMarkerSyntax(processor);
 
     if (displayEmojis) {
         processor.use(remarkEmoji);

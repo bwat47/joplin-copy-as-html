@@ -230,6 +230,28 @@ describe('Character Preservation Options', () => {
     });
 });
 
+describe('Inline marker syntax', () => {
+    it('only strips insert, mark, superscript, and subscript markers that form a span', () => {
+        const markdown = [
+            'In C++, x++ increments x.',
+            'In C\\\\++, x\\\\++ increments x.',
+            'In C++, x\\\\++ increments x.',
+            'x^2 + y^2 and H~2~O',
+            '\\==not marked== but ==marked==',
+        ].join('\n\n');
+
+        const result = convertMarkdownToPlainText(markdown, defaultOptions);
+
+        expect(result.trim().split('\n\n')).toEqual([
+            'In C++, x++ increments x.',
+            'In C\\, x\\ increments x.',
+            'In C++, x\\++ increments x.',
+            'x^2 + y^2 and H2O',
+            '==not marked== but marked',
+        ]);
+    });
+});
+
 // Display emoji
 
 describe('Emoji Handling', () => {
